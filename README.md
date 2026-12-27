@@ -89,8 +89,11 @@ the browser too. There is no account and no tracking.
 
 ## Install
 
-There are no ready-made downloads yet. Build the apps on GitHub, without
-installing anything:
+Download the app from
+[Releases](https://github.com/mostafa-h/ebuck-readeer/releases): the `.exe`
+for Windows, the `.apk` for Android.
+
+You can also build the apps yourself on GitHub, without installing anything:
 
 1. Fork this repository, or use your own copy.
 2. Open **Actions → Tauri build → Run workflow**.

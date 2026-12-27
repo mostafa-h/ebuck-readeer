@@ -61,7 +61,11 @@ If the phone can't reach the dev server, run `yarn tauri android dev --host`.
 
 `.github/workflows/tauri-build.yml` builds the Windows installer (`.exe`) and an
 Android APK. It only runs when started by hand:
-**Actions → Tauri build → Run workflow**. Download the results from the run's **Artifacts**.
+**Actions → Tauri build → Run workflow**.
+
+- Leave **Version** empty to only build. Download the results from the run's **Artifacts**.
+- Fill in a version, such as `2.5.1`, to publish the results under **Releases** too. It must be
+  higher than the last release, and the signing secrets below must be there.
 
 Without signing secrets it builds a **debug APK** (installs fine for personal use).
 For a signed release APK, add these repository secrets:

@@ -2,20 +2,60 @@ name: Tauri build
 
 # Builds the Tauri version of ebuck readeer for Windows and Android.
 # Manual only: start it from the Actions tab (Tauri build > Run workflow).
-# Download the results from the run's "Artifacts" section.
+# Without a version it only builds: the results are in the run's "Artifacts" section.
+# With a version they are also published under Releases.
 
 on:
   workflow_dispatch:
+    inputs:
+      version:
+        description: "Version to publish under Releases, such as 2.5.1. Leave empty to only build."
+        required: false
+        default: ""
+
+permissions:
+  contents: read
 
 concurrency:
   group: tauri-build-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
+  # Finds a wrong version now, not after a long build.
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check the version
+        if: inputs.version != ''
+        env:
+          VERSION: ${{ inputs.version }}
+          KEYSTORE: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          stop() { echo "::error::$1"; exit 1; }
+          [[ "$VERSION" =~ ^(0|[1-9][0-9]{0,2})(\.(0|[1-9][0-9]{0,2})){2}$ ]] ||
+            stop "The version must be three numbers with dots, such as 2.5.1."
+          [ -n "$KEYSTORE" ] ||
+            stop "Add the Android signing secrets first (TAURI.md). A release needs a signed app."
+          TAGS=$(gh api --paginate "repos/$GITHUB_REPOSITORY/tags" --jq '.[].name')
+          LATEST=$(grep -E '^v[0-9]+\.[0-9]+\.[0-9]+$' <<< "$TAGS" | sort -V | tail -1 || true)
+          if [ -n "$LATEST" ]; then
+            [ "v$VERSION" != "$LATEST" ] && [ "$(printf '%s\n' "$LATEST" "v$VERSION" | sort -V | tail -1)" = "v$VERSION" ] ||
+              stop "Pick a version higher than the last one, ${LATEST#v}."
+          fi
+
   windows:
+    needs: check
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v6
+
+      - name: Set the version
+        if: inputs.version != ''
+        shell: bash
+        env:
+          VERSION: ${{ inputs.version }}
+        run: npm pkg set version="$VERSION"
 
       - uses: actions/setup-node@v6
         with:
@@ -42,6 +82,7 @@ jobs:
           if-no-files-found: error
 
   android:
+    needs: check
     runs-on: ubuntu-latest
     env:
       # Optional signing secrets (Settings > Secrets and variables > Actions).
@@ -52,6 +93,13 @@ jobs:
       ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
     steps:
       - uses: actions/checkout@v6
+
+      - name: Set the version
+        if: inputs.version != ''
+        shell: bash
+        env:
+          VERSION: ${{ inputs.version }}
+        run: npm pkg set version="$VERSION"
 
       - uses: actions/setup-node@v6
         with:
@@ -123,3 +171,35 @@ jobs:
           name: ebuck-readeer-android
           path: dist-android/*.apk
           if-no-files-found: error
+
+  release:
+    if: inputs.version != ''
+    needs: [windows, android]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: files
+          merge-multiple: true
+
+      - name: Publish the release
+        env:
+          VERSION: ${{ inputs.version }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir release
+          mv files/*.exe "release/ebuck-readeer-$VERSION-windows.exe"
+          mv files/ebuck-readeer-release.apk "release/ebuck-readeer-$VERSION-android.apk"
+          cat > notes.md <<END
+          | Your device | Download |
+          | --- | --- |
+          | Windows 10/11 | \`ebuck-readeer-$VERSION-windows.exe\` |
+          | Android (64-bit ARM) | \`ebuck-readeer-$VERSION-android.apk\` |
+
+          Windows may warn that the publisher is unknown: choose **More info → Run anyway**.
+          On Android, allow installing from the app you open the file with.
+          END
+          gh release create "v$VERSION" release/* --repo "$GITHUB_REPOSITORY" \
+            --target "$GITHUB_SHA" --title "ebuck readeer $VERSION" --notes-file notes.md
