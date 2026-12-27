@@ -1,0 +1,183 @@
+/* The window. What its pages share is in containers/settings/settings.css. */
+.setting-dialog-container {
+  --setting-gutter: var(--space-7);
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+  display: flex;
+  width: min(980px, 100vw - 48px);
+  height: min(680px, 100vh - 48px - 2 * var(--titlebar-h, 0px));
+  margin: auto;
+  overflow: hidden;
+  border-radius: var(--radius-lg);
+  background: var(--surface-1);
+  color: var(--text-strong);
+  font-family: var(--font-ui);
+  box-shadow: var(--shadow-pop);
+  outline: none;
+  animation: setting-dialog-show var(--duration) var(--ease);
+}
+
+/* ---------- The list ---------- */
+.setting-dialog-sidebar {
+  flex: none;
+  box-sizing: border-box;
+  width: 240px;
+  padding: var(--space-5) var(--space-3) var(--space-3);
+  overflow-y: auto;
+  border-right: 1px solid var(--divider);
+  background: var(--surface-2);
+}
+.setting-dialog-list-head {
+  display: flex;
+  align-items: center;
+  height: 28px;
+  margin-bottom: var(--space-3);
+  padding-left: var(--space-3);
+}
+.setting-dialog-list-title {
+  flex: 1;
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 24px;
+  font-weight: 400;
+  line-height: 28px;
+}
+.setting-dialog-group,
+.setting-dialog-page {
+  display: flex;
+  flex-direction: column;
+}
+.setting-dialog-group {
+  gap: 2px;
+}
+.setting-dialog-group-title {
+  margin: 0;
+  padding: var(--space-3) var(--space-3) 2px;
+  color: var(--text-muted);
+  font-size: 11px;
+  font-weight: var(--fw-semibold);
+  letter-spacing: 0.08em;
+  line-height: 16px;
+  text-transform: uppercase;
+}
+.setting-dialog-sidebar-item {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: var(--space-3);
+  width: 100%;
+  height: 38px;
+  padding: 0 var(--space-3);
+  border: 0;
+  border-radius: var(--radius-md);
+  background: transparent;
+  color: var(--text-strong);
+  font-family: var(--font-ui);
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-medium);
+  text-align: start;
+  cursor: pointer;
+}
+.setting-dialog-sidebar-item > span {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.setting-dialog-sidebar-item .ui-icon {
+  flex: none;
+  color: var(--text-muted);
+}
+.setting-dialog-sidebar-item:hover {
+  background: var(--hover-bg);
+}
+.setting-dialog-sidebar-item.active,
+.setting-dialog-sidebar-item.active .ui-icon {
+  color: var(--accent);
+}
+.setting-dialog-sidebar-item.active {
+  background: var(--accent-soft);
+}
+.setting-dialog-sidebar-item:focus-visible {
+  box-shadow: inset 0 0 0 2px var(--accent);
+}
+
+/* ---------- The page ---------- */
+.setting-dialog-page {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+}
+.setting-dialog-head {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-5) var(--space-4) var(--space-3) var(--setting-gutter);
+  border-bottom: 1px solid var(--divider);
+}
+.setting-dialog-main-title {
+  flex: 1;
+  margin: 0;
+  min-width: 0;
+  overflow: hidden;
+  font-family: var(--font-display);
+  font-size: var(--fs-xl);
+  font-weight: 400;
+  line-height: 1.2;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.setting-dialog-info {
+  flex: 1;
+  min-height: 0;
+  box-sizing: border-box;
+  padding: var(--space-2) 0 var(--space-5);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+/* ---------- Phones ---------- */
+.setting-dialog-container.is-narrow {
+  --setting-gutter: var(--space-4);
+  box-sizing: border-box;
+  width: auto;
+  height: auto;
+  padding-top: var(--titlebar-h, 0px);
+  padding-bottom: var(--safe-bottom, 0px);
+  border-radius: 0;
+}
+.setting-dialog-container.is-narrow:has(> .setting-dialog-sidebar) {
+  background: var(--surface-2);
+}
+.is-narrow .setting-dialog-sidebar {
+  width: 100%;
+  padding-top: var(--space-3);
+  border-right: 0;
+}
+.is-narrow .setting-dialog-list-head {
+  height: 40px;
+  margin-bottom: var(--space-4);
+}
+.is-narrow .setting-dialog-sidebar-item {
+  height: 48px;
+  font-size: var(--fs-md);
+}
+.is-narrow .setting-dialog-head {
+  padding: var(--space-3) var(--space-2);
+}
+.is-narrow .setting-dialog-main-title {
+  font-size: 22px;
+}
+@keyframes setting-dialog-show {
+  from {
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .setting-dialog-container {
+    animation: none;
+  }
+}

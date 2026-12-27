@@ -1,0 +1,27 @@
+/* Places and sizes are in pages/manager/appShell.css. */
+.setting-icon-container {
+  display: grid;
+  flex: none;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+}
+.setting-icon-container:disabled {
+  cursor: default;
+}
+.header-sync-turning {
+  animation: header-turn 1s linear infinite;
+}
+@keyframes header-turn {
+  to {
+    transform: rotate(360deg);
+  }
+}
+.app-shell .sort-dialog-container {
+  position: fixed;
+  top: var(--sort-top, 65px);
+  left: var(--sort-left, 425px);
+  max-height: calc(100vh - var(--sort-top, 65px) - var(--space-2));
+}

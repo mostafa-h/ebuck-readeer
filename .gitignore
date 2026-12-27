@@ -1,0 +1,30 @@
+# Packages
+node_modules/
+.pnp.*
+yarn-error.log*
+npm-debug.log*
+
+# Builds
+/build/
+/src-tauri/target/
+/src-tauri/gen/
+
+# Tests
+/coverage/
+/test-results/
+/playwright-report/
+*.tsbuildinfo
+
+# Keys and settings of one computer
+.env.local
+.env.*.local
+*.keystore
+*.jks
+keystore.properties
+
+# Editors and systems
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.log

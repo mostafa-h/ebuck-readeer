@@ -1,0 +1,89 @@
+.app-shell__main .card-list-container {
+  flex: 1;
+  min-height: 0;
+  margin: 0;
+  /* Focus rings and the first row aren't cut. */
+  padding-top: var(--space-1);
+  overflow-y: auto;
+}
+.app-shell__main .card-list-item {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  box-sizing: border-box;
+  padding: var(--space-4) var(--space-5) var(--space-5);
+  border: 1px solid var(--divider);
+  border-radius: var(--radius-lg);
+  background: var(--surface-1);
+  color: var(--text-strong);
+  font-family: var(--font-ui);
+}
+.note-card__top {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  margin-inline-end: calc(-1 * var(--space-2));
+  color: var(--text-muted);
+  font-size: var(--fs-xs);
+}
+.note-card__top span {
+  flex: 1;
+}
+.note-card__top .ui-icon-button {
+  color: var(--text-muted);
+}
+.note-card__top .ui-icon-button:hover {
+  color: var(--text-strong);
+}
+@media (hover: hover) and (pointer: fine) {
+  .note-card__top .ui-icon-button {
+    opacity: 0.55;
+  }
+  .card-list-item:hover .ui-icon-button,
+  .card-list-item:focus-within .ui-icon-button {
+    opacity: 1;
+  }
+}
+.note-card__note {
+  max-height: 320px;
+  overflow-y: auto;
+  font-family: var(--font-reading);
+  font-size: var(--fs-md);
+}
+.note-card__quote {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 8;
+  margin: 0;
+  padding-inline-start: var(--space-3);
+  border-inline-start: 4px solid var(--mark, var(--divider));
+  color: var(--text-muted);
+  font-family: var(--font-reading);
+  font-size: var(--fs-sm);
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+  user-select: text;
+}
+/* A highlight has nothing else to read. */
+.note-card__top + .note-card__quote {
+  color: var(--text-strong);
+  font-size: var(--fs-md);
+}
+.note-card__source {
+  margin: auto 0 0;
+  color: var(--text-muted);
+  font-size: var(--fs-xs);
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+.note-card__source cite {
+  color: var(--text-strong);
+  font-style: normal;
+  font-weight: var(--fw-medium);
+}
+@media (max-width: 767px) {
+  .app-shell__main .card-list-container {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

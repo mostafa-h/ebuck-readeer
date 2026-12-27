@@ -1,0 +1,124 @@
+/* Prompts (vex) in the app's own dialog style, and what older screens share.
+   The library's stylesheets load later, hence the longer selectors. */
+.vex.vex.vex-theme-wireframe {
+  padding: calc(var(--space-4) + var(--titlebar-h, 0px)) var(--space-4)
+    calc(var(--space-4) + var(--safe-bottom, 0px));
+  display: flex;
+  box-sizing: border-box;
+}
+.vex-overlay.vex-overlay {
+  background: rgba(31, 28, 24, 0.45);
+}
+.vex.vex-theme-wireframe .vex-content.vex-content {
+  position: relative;
+  width: 100%;
+  max-width: 420px;
+  margin: auto;
+  padding: var(--space-5);
+  box-sizing: border-box;
+  border: 0;
+  border-radius: var(--radius-lg);
+  background: var(--surface-1);
+  color: var(--text-strong);
+  font-family: var(--font-ui);
+  font-size: var(--fs-sm);
+  line-height: 1.5;
+  box-shadow: var(--shadow-pop);
+}
+.vex.vex-theme-wireframe .vex-dialog-form .vex-dialog-message {
+  margin: 0 0 var(--space-4);
+  overflow-wrap: anywhere;
+}
+.vex.vex-theme-wireframe .vex-dialog-form .vex-dialog-input {
+  margin: 0 0 var(--space-4);
+}
+.vex.vex.vex-theme-wireframe .vex-dialog-form .vex-dialog-input input,
+.vex.vex.vex-theme-wireframe .vex-dialog-form .vex-dialog-input textarea {
+  width: 100%;
+  min-height: 40px;
+  margin: 0;
+  padding: var(--space-2) var(--space-3);
+  box-sizing: border-box;
+  border: 1px solid var(--divider);
+  border-radius: var(--radius-md);
+  background: var(--surface-1);
+  color: var(--text-strong);
+  font: inherit;
+}
+.vex.vex.vex-theme-wireframe .vex-dialog-form .vex-dialog-input input:focus,
+.vex.vex.vex-theme-wireframe .vex-dialog-form .vex-dialog-input textarea:focus {
+  border: 1px solid var(--accent);
+  background: var(--surface-1);
+  box-shadow: var(--focus-ring);
+  outline: none;
+}
+.vex.vex-theme-wireframe .vex-form-field {
+  display: block;
+}
+.vex.vex-theme-wireframe .vex-form-field + .vex-form-field {
+  margin-top: var(--space-3);
+}
+.vex.vex-theme-wireframe .vex-dialog-form .vex-form-field input {
+  margin-top: var(--space-1);
+}
+.vex.vex-theme-wireframe .vex-dialog-form .vex-dialog-buttons {
+  display: flex;
+  flex-flow: row-reverse wrap;
+  gap: var(--space-2);
+}
+.vex.vex-theme-wireframe .vex-dialog-form .vex-dialog-buttons::after {
+  content: none;
+}
+.vex.vex-theme-wireframe
+  .vex-dialog-buttons
+  .vex-dialog-button.vex-dialog-button {
+  float: none;
+  min-height: 40px;
+  margin: 0;
+  padding: 0 var(--space-4);
+  border: 1px solid var(--text-strong);
+  border-radius: var(--radius-md);
+  background: transparent;
+  color: var(--text-strong);
+  font-family: var(--font-ui);
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-medium);
+  letter-spacing: 0;
+  text-transform: none;
+  cursor: pointer;
+}
+.vex.vex-theme-wireframe
+  .vex-dialog-buttons
+  .vex-dialog-button-primary.vex-dialog-button {
+  border-color: transparent;
+  background: var(--accent);
+  color: var(--on-accent);
+}
+.vex.vex-theme-wireframe .vex-dialog-buttons .vex-dialog-button:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+.vex.vex-theme-wireframe .vex-close {
+  color: var(--text-muted);
+}
+
+@keyframes popup {
+  0% {
+    opacity: 0;
+    transform: scale(0.95);
+  }
+  80% {
+    opacity: 0.95;
+    transform: scale(1.005);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+::-webkit-file-upload-button {
+  display: none;
+}
+::file-selector-button {
+  display: none;
+}

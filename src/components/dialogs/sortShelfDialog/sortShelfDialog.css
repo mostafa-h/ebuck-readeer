@@ -1,0 +1,35 @@
+.shelf-list {
+  border-top: 1px solid var(--divider);
+}
+.shelf-list__row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  min-height: 52px;
+  border-bottom: 1px solid var(--divider);
+  background: var(--surface-1);
+  color: var(--text-strong);
+}
+.ui-icon-button.shelf-list__grip {
+  /* Its dots start where the texts above do. */
+  margin-left: calc(-1 * var(--space-2));
+  color: var(--text-muted);
+  cursor: grab;
+  touch-action: none;
+}
+.shelf-list__name {
+  flex: 1;
+  min-width: 0;
+  font-size: var(--fs-md);
+  overflow-wrap: anywhere;
+}
+.shelf-list__field {
+  flex: 1;
+}
+.shelf-list__row .ui-button {
+  flex: none;
+}
+/* The place it goes to, while the row itself is under the pointer. */
+.shelf-list__row.is-moving {
+  opacity: 0.4;
+}

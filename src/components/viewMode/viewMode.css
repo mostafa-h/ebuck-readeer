@@ -1,0 +1,36 @@
+.book-list-view {
+  display: flex;
+  gap: 2px;
+  padding: 3px;
+  border-radius: var(--radius-md);
+  background: var(--surface-2);
+}
+.card-list-mode {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 30px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--text-muted);
+  cursor: pointer;
+}
+.card-list-mode:hover {
+  color: var(--text-strong);
+}
+.card-list-mode.is-active {
+  background: var(--surface-1);
+  color: var(--text-strong);
+  box-shadow: var(--soft-shadow);
+}
+input.book-card-scale-slider {
+  width: 120px;
+}
+@media (pointer: coarse) {
+  .card-list-mode {
+    width: 40px;
+    height: 40px;
+  }
+}

@@ -1,0 +1,35 @@
+.font-tile__name,
+.font-tile__type {
+  display: block;
+  margin: 0 44px 0 var(--space-3);
+}
+.font-tile__name {
+  max-height: 42px;
+  overflow: hidden;
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-medium);
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+.font-tile__type {
+  color: var(--text-muted);
+  font-size: var(--fs-xs);
+}
+.font-setting-item .setting-tile__open {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+  padding-top: var(--space-3);
+}
+.font-sample {
+  font-size: var(--fs-lg);
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+.font-sample p {
+  margin: 0 0 var(--space-3);
+}
+.font-sample .font-sample__large {
+  font-size: var(--fs-2xl);
+  line-height: 1.3;
+}

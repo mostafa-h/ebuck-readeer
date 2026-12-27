@@ -1,0 +1,23 @@
+/* Size and place are in pages/manager/appShell.css. */
+.header-search-box {
+  background: var(--input-bg);
+  color: var(--text-strong);
+  font-weight: var(--fw-medium);
+  text-overflow: ellipsis;
+}
+.header-search-text {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-end: 0;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--text-muted);
+  cursor: pointer;
+}
+.header-search-text:hover {
+  color: var(--text-strong);
+}

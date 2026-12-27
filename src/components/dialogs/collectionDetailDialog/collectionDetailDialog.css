@@ -1,0 +1,33 @@
+.collection-detail {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0;
+}
+.collection-detail__item {
+  position: relative;
+}
+.ui-icon-button.collection-detail__remove {
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: var(--surface-1);
+  box-shadow: var(--shadow-pop);
+  opacity: 0;
+}
+.collection-detail__item:hover .collection-detail__remove,
+.collection-detail__remove:focus-visible {
+  opacity: 1;
+}
+.ui-icon-button.collection-detail__remove:hover {
+  background: var(--surface-3);
+}
+@media (hover: none) {
+  .ui-icon-button.collection-detail__remove {
+    width: 36px;
+    height: 36px;
+    opacity: 1;
+  }
+}

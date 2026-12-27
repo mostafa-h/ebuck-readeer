@@ -1,0 +1,68 @@
+/* The switch of settings, reader panels and dialogs. Its row in the settings
+   is in containers/settings/parts/settings.css. */
+.single-control-switch.ui-switch {
+  position: relative;
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  width: 34px;
+  height: 18px;
+  margin: 0;
+  padding: 0;
+  border: none;
+  border-radius: 999px;
+  font: inherit;
+  -webkit-tap-highlight-color: transparent;
+  background: var(--surface-3);
+  box-shadow: inset 0 0 0 1px var(--divider);
+  opacity: 1;
+  cursor: pointer;
+  transition: background-color var(--duration-fast, 0.15s) var(--ease);
+}
+.single-control-switch.ui-switch.is-on {
+  background: var(--accent);
+  box-shadow: none;
+}
+.single-control-switch.ui-switch:hover {
+  filter: brightness(0.96);
+}
+.single-control-switch.ui-switch:focus-visible {
+  box-shadow: var(--focus-ring);
+}
+.single-control-switch.ui-switch .ui-switch__knob {
+  width: 14px;
+  height: 14px;
+  margin: 0 2px;
+  border-radius: 50%;
+  background: var(--surface-1);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.25);
+  transform: translateX(0);
+  transition: transform 0.2s var(--ease);
+}
+.single-control-switch.ui-switch.is-on .ui-switch__knob {
+  transform: translateX(16px);
+  background: var(--on-accent, #fff);
+}
+[data-theme="dark"] .single-control-switch.ui-switch:not(.is-on) {
+  box-shadow: inset 0 0 0 1px var(--taupe);
+}
+[data-theme="dark"] .single-control-switch.ui-switch:not(.is-on) .ui-switch__knob {
+  background: var(--text-strong);
+  opacity: 0.8;
+}
+.single-control-switch-container {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+}
+.setting-switch-row__title,
+.single-control-switch-title {
+  cursor: pointer;
+}
+@media (prefers-reduced-motion: reduce) {
+  .single-control-switch.ui-switch,
+  .single-control-switch.ui-switch .ui-switch__knob {
+    transition: none;
+  }
+}

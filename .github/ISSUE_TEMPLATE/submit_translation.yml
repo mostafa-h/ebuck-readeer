@@ -1,0 +1,40 @@
+name: Submit a translation
+description: Share a translation you made in the app
+title: "Translation: "
+labels: ["translation"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        A translation is made in the app itself:
+
+        1. Open **Settings → General** and choose **Add a language** under *My translations*. To change the words of a language the app has, start with its texts.
+        2. Translate as much as you like. Texts you leave empty are shown in English. Keep marks such as `{{count}}`.
+        3. Choose **Export translation**. You get a file `ebuck-readeer-language-….json`.
+        4. Put that file here.
+  - type: input
+    id: language
+    attributes:
+      label: Language
+      placeholder: Finnish (Suomi)
+    validations:
+      required: true
+  - type: textarea
+    id: file
+    attributes:
+      label: Exported file
+      description: Drag the file into this field. If GitHub doesn't take it, put it in a .zip first.
+    validations:
+      required: true
+  - type: textarea
+    id: notes
+    attributes:
+      label: Notes
+      description: Words you weren't sure about, or English texts that are unclear.
+  - type: checkboxes
+    id: licence
+    attributes:
+      label: Licence
+      options:
+        - label: I made this translation, and it can be shared with the app under the AGPL-3.0.
+          required: true

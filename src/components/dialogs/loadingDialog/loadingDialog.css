@@ -1,0 +1,29 @@
+.loading-dialog__bar {
+  height: 6px;
+  overflow: hidden;
+  border-radius: var(--radius-pill);
+  background: var(--surface-3);
+}
+.loading-dialog__bar::before {
+  content: "";
+  display: block;
+  width: 40%;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--accent-light);
+  animation: loading-dialog-run 1.4s ease-in-out infinite;
+}
+@keyframes loading-dialog-run {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(250%);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .loading-dialog__bar::before {
+    width: 100%;
+    animation: none;
+  }
+}

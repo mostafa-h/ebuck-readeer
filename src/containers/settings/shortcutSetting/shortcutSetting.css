@@ -1,0 +1,66 @@
+.shortcut-setting-row:first-child .setting-dialog-new-title {
+  border-top: 0;
+}
+.shortcut-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin: 0 var(--setting-gutter) var(--space-3);
+}
+.shortcut-chips:empty {
+  display: none;
+}
+.shortcut-chip {
+  display: inline-flex;
+  align-items: stretch;
+  height: 30px;
+  box-sizing: border-box;
+  border: 1px solid var(--divider);
+  border-radius: var(--radius-md);
+  background: var(--surface-2);
+}
+.shortcut-chip.is-waiting {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+.shortcut-chip button {
+  display: inline-flex;
+  align-items: center;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--text-strong);
+  font-family: var(--font-ui);
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-medium);
+  cursor: pointer;
+}
+.shortcut-chip .shortcut-chip-keys {
+  min-width: 28px;
+  justify-content: center;
+  padding: 0 var(--space-1) 0 10px;
+}
+.shortcut-chip.is-waiting .shortcut-chip-keys {
+  padding: 0 10px;
+  color: var(--accent);
+}
+.shortcut-chip .shortcut-chip-remove {
+  padding: 0 6px;
+  color: var(--text-muted);
+}
+.shortcut-chip button:hover {
+  background: var(--hover-bg);
+  color: var(--text-strong);
+}
+.shortcut-chip button:focus-visible {
+  outline: none;
+  box-shadow: inset 0 0 0 2px var(--accent);
+}
+@media (pointer: coarse) {
+  .shortcut-chip {
+    height: 40px;
+  }
+  .shortcut-chip .shortcut-chip-remove {
+    padding: 0 var(--space-3);
+  }
+}
