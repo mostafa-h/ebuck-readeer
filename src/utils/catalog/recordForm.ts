@@ -10,6 +10,7 @@ export interface RecordForm {
   pages: string;
   isbn: string;
   cover: string;
+  description: string;
 }
 
 export const recordToForm = (record: Partial<CatalogBook>): RecordForm => ({
@@ -20,6 +21,7 @@ export const recordToForm = (record: Partial<CatalogBook>): RecordForm => ({
   pages: record.pages ? String(record.pages) : "",
   isbn: record.isbn || "",
   cover: record.cover || "",
+  description: record.description || "",
 });
 
 /** What to store. An emptied field is removed from the record. */
@@ -33,5 +35,6 @@ export const recordPatch = (form: RecordForm): Partial<CatalogBook> => {
     pages: pages > 0 ? pages : undefined,
     isbn: normalizeIsbn(form.isbn) || undefined,
     cover: form.cover || undefined,
+    description: form.description.trim() || undefined,
   };
 };

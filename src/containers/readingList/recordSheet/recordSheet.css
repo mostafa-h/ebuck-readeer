@@ -89,6 +89,18 @@
   color: var(--text-muted);
 }
 
+.record-sheet__section[hidden] {
+  display: none;
+}
+.record-sheet__lookup {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+  font-size: var(--fs-sm);
+  color: var(--text-muted);
+}
+
 /* Linked e-book */
 .record-sheet__library {
   display: flex;

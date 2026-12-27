@@ -20,6 +20,7 @@ import {
 } from "../../utils/catalog/catalogStore";
 import { CoverJob, libraryCoverJobs } from "../../utils/catalog/bookCovers";
 import { csvToDrafts } from "../../utils/catalog/csvImport";
+import { hasDescription } from "../../utils/catalog/description";
 import { isSameBook } from "../../utils/catalog/matching";
 import { getProgress, useBookDetails } from "../home/useHomeData";
 import { Availability, AVAILABILITY_LABELS } from "./copyBadges";
@@ -237,9 +238,14 @@ const ReadingList: React.FC<{ status: CatalogStatus }> = ({ status }) => {
               name: entry.title,
               author: entry.author,
               isbn: entry.record.isbn,
+              sourceId: entry.record.sourceId,
               hasCover: !!entry.cover,
+              hasDescription: hasDescription(entry.record.description),
               save: async (cover) => {
                 updateCatalogBook(entry.id, { cover });
+              },
+              saveDescription: async (description) => {
+                updateCatalogBook(entry.id, { description });
               },
             },
           ]

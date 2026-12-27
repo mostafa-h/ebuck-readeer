@@ -25,6 +25,8 @@ export interface CatalogBook {
    */
   cover?: string;
   subjects?: string[];
+  /** Plain text. */
+  description?: string;
   status: CatalogStatus;
   /** Copies owned outside this app. "ebook" means an e-book elsewhere. */
   copies: CopyKind[];

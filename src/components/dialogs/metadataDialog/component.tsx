@@ -5,6 +5,7 @@ import {
   searchOpenLibrary,
   type OpenLibraryResult,
 } from "../../../utils/catalog/openLibrary";
+import { fetchDescription } from "../../../utils/catalog/description";
 import { trimSpecialCharacters } from "../../../utils/format";
 import { confirmOnEnter } from "../../../utils/ui/confirmOnEnter";
 import { BookCover, Button, Modal } from "../../ui";
@@ -20,6 +21,7 @@ export interface FoundDetails {
   published: string;
   subject: string;
   isbn: string;
+  description: string;
 }
 
 const toDetails = (result: OpenLibraryResult): FoundDetails => ({
@@ -30,23 +32,33 @@ const toDetails = (result: OpenLibraryResult): FoundDetails => ({
   published: result.year ?? "",
   subject: (result.subjects ?? []).join(", "),
   isbn: result.isbn ?? "",
+  description: "",
 });
 
 interface Props {
   name: string;
   author: string;
+  /** The book has no description yet. */
+  needsDescription: boolean;
   onApply: (found: FoundDetails) => void;
   onClose: () => void;
 }
 
 /** Looks a book up on Open Library. */
-const MetadataDialog = ({ name, author, onApply, onClose }: Props) => {
+const MetadataDialog = ({
+  name,
+  author,
+  needsDescription,
+  onApply,
+  onClose,
+}: Props) => {
   const { t } = useTranslation();
   const [title, setTitle] = useState(() => trimSpecialCharacters(name));
   const [writer, setWriter] = useState(author);
   const [status, setStatus] = useState("");
   const [results, setResults] = useState<OpenLibraryResult[]>([]);
   const [chosen, setChosen] = useState(-1);
+  const [isApplying, setIsApplying] = useState(false);
   /** Only the answer to the last search counts. */
   const count = useRef(0);
 
@@ -71,6 +83,25 @@ const MetadataDialog = ({ name, author, onApply, onClose }: Props) => {
     }
   };
 
+  const apply = async () => {
+    const result = results[chosen];
+    const details = toDetails(result);
+    const mine = ++count.current;
+    if (needsDescription) {
+      setIsApplying(true);
+      try {
+        details.description = await fetchDescription(result.sourceId);
+      } catch (error) {
+        console.error("Could not get a description", error);
+        toast.error(t("Couldn't get the description. The rest was filled in."));
+      }
+      // The dialog was closed meanwhile.
+      if (mine !== count.current) return;
+    }
+    onApply(details);
+    onClose();
+  };
+
   useEffect(() => {
     if (title) search();
     return () => {
@@ -90,11 +121,8 @@ const MetadataDialog = ({ name, author, onApply, onClose }: Props) => {
             {t("Cancel")}
           </Button>
           <Button
-            disabled={chosen < 0}
-            onClick={() => {
-              onApply(toDetails(results[chosen]));
-              onClose();
-            }}
+            disabled={chosen < 0 || isApplying}
+            onClick={apply}
           >
             {t("Apply")}
           </Button>
@@ -127,7 +155,7 @@ const MetadataDialog = ({ name, author, onApply, onClose }: Props) => {
         </div>
         <p className="metadata-note">
           {t(
-            "Details come from Open Library. What it does not know, such as a description, stays as it is."
+            "Details come from Open Library. What it does not know stays as it is, and so does a description the book already has."
           )}
         </p>
         <div className="metadata-status" aria-live="polite">

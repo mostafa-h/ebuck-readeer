@@ -102,6 +102,7 @@ libraries hold them, so don't change them.
   export** (Eudic, Anki, MaiMemo): `utils/sync/`. In a browser only services that
   allow it (CORS) work.
 - **Covers of Wishlist and Read entries:** `utils/catalog/keptCovers.ts`.
+  Covers and descriptions from Open Library: `bookCovers.ts` and `description.ts` beside it.
 - **Library:** `pages/manager/`, `components/libraryTile/`,
   `components/collectionItem/`, `containers/lists/`. `tileList/` draws only the
   rows in sight; `bookList/listing.ts` says what is listed.

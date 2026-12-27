@@ -20,13 +20,14 @@ interface Props {
 type Results = Record<CoverOutcome, string[]>;
 const NONE: Results = { added: [], kept: [], missing: [], failed: [] };
 
-/** Looks up covers on Open Library for the selected books. */
+/** Looks up covers and missing descriptions of the selected books. */
 const CoversDialog: React.FC<Props> = ({ loadJobs, onChanged, onClose }) => {
   const { t } = useTranslation();
   const [step, setStep] = useState<"ask" | "busy" | "done">("ask");
   const [jobs, setJobs] = useState<CoverJob[] | null>(null);
   const [replace, setReplace] = useState(false);
   const [results, setResults] = useState<Results>(NONE);
+  const [described, setDescribed] = useState(0);
   const isCancelled = useRef(false);
 
   useEffect(() => {
@@ -43,7 +44,9 @@ const CoversDialog: React.FC<Props> = ({ loadJobs, onChanged, onClose }) => {
   const done = Object.values(results).reduce((sum, list) => sum + list.length, 0);
   const total = jobs?.length || 0;
   const withCover = jobs?.filter((job) => job.hasCover).length || 0;
-  const isNothingToDo = !replace && withCover >= total;
+  const withDescription = jobs?.filter((job) => job.hasDescription).length || 0;
+  const isNothingToDo =
+    !replace && withCover >= total && withDescription >= total;
 
   const start = async () => {
     if (!jobs) return;
@@ -51,11 +54,13 @@ const CoversDialog: React.FC<Props> = ({ loadJobs, onChanged, onClose }) => {
     await getCovers(jobs, {
       replace,
       isCancelled: () => isCancelled.current,
-      onDone: (job, outcome) =>
+      onDone: (job, outcome, hasNewDescription) => {
         setResults((prev) => ({
           ...prev,
           [outcome]: [...prev[outcome], job.name],
-        })),
+        }));
+        if (hasNewDescription) setDescribed((count) => count + 1);
+      },
     });
     onChanged?.();
     setStep("done");
@@ -108,11 +113,14 @@ const CoversDialog: React.FC<Props> = ({ loadJobs, onChanged, onClose }) => {
             {t("Selected books: {{total}}. With a cover already: {{count}}.", {
               total,
               count: withCover,
+            })}{" "}
+            {t("With a description already: {{count}}.", {
+              count: withDescription,
             })}
           </p>
           <p className="ui-modal__muted">
             {t(
-              "Titles, authors and ISBNs are sent to Open Library to find the covers. Nothing else about your books changes."
+              "Titles, authors and ISBNs are sent to Open Library to find covers and missing descriptions. Nothing else about your books changes."
             )}
           </p>
           {withCover > 0 && (
@@ -138,9 +146,12 @@ const CoversDialog: React.FC<Props> = ({ loadJobs, onChanged, onClose }) => {
           <p className="ui-modal__subject">
             {t("Covers added: {{count}}", { count: results.added.length })}
           </p>
+          <p className="ui-modal__subject">
+            {t("Descriptions added: {{count}}", { count: described })}
+          </p>
           {results.kept.length > 0 && (
             <p className="ui-modal__muted">
-              {t("Kept as they were: {{count}}", { count: results.kept.length })}
+              {t("Covers kept as they were: {{count}}", { count: results.kept.length })}
             </p>
           )}
           {names(t("No matching cover found"), results.missing)}

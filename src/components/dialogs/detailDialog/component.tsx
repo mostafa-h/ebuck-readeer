@@ -1,5 +1,4 @@
 import copyText from "copy-text-to-clipboard";
-import parse from "html-react-parser";
 import { useEffect, useId, useMemo, useRef, useState } from "react";
 import toast from "react-hot-toast";
 import { useTranslation } from "react-i18next";
@@ -12,52 +11,11 @@ import {
   getBookRecordLocation,
   isFavoriteKey,
 } from "../../../utils/reader/bookConfigCache";
-import { sanitizeUnsafeHtml } from "../../../utils/ui/sanitize";
+import BookDescription from "../../bookDescription";
 import { useCover } from "../../libraryTile/useCover";
 import { BookCover, Button, Chip, Icon, IconButton, ProgressBar } from "../../ui";
 import { countNotes, getFacts, getTimeRead, type Fact } from "./bookFacts";
 import "./detailDialog.css";
-
-/** Longer descriptions are folded. */
-const FOLD_FROM = 360;
-
-const Description = ({ html }: { html: string }) => {
-  const { t } = useTranslation();
-  const [isOpen, setIsOpen] = useState(false);
-  const { content, isLong } = useMemo(() => {
-    const clean = sanitizeUnsafeHtml(html || "");
-    const text = new DOMParser().parseFromString(clean, "text/html").body
-      .textContent;
-    return {
-      content: text?.trim() ? parse(clean) : null,
-      isLong: (text || "").length > FOLD_FROM,
-    };
-  }, [html]);
-
-  if (!content) return <p>{t("No description")}</p>;
-  return (
-    <>
-      <div
-        className={
-          "detail-dialog__desc" + (isOpen || !isLong ? " is-open" : "")
-        }
-      >
-        {content}
-      </div>
-      {isLong && (
-        <button
-          type="button"
-          className="detail-dialog__more"
-          aria-expanded={isOpen}
-          onClick={() => setIsOpen(!isOpen)}
-        >
-          {isOpen ? t("Show less") : t("Show more")}
-          <Icon name="chevron-down" size={14} />
-        </button>
-      )}
-    </>
-  );
-};
 
 const FactRow = ({ label, value, isWide, canCopy }: Fact) => {
   const { t } = useTranslation();
@@ -238,7 +196,7 @@ const DetailDialog = () => {
 
           <section className="detail-dialog__section">
             <h3 className="detail-dialog__heading">{t("Description")}</h3>
-            <Description html={book.description} />
+            <BookDescription text={book.description} />
           </section>
 
           {shelves.length > 0 && (

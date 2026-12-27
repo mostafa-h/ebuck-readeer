@@ -173,6 +173,15 @@ const RecordEditor: React.FC<Props> = ({
       </div>
       {field("publisher", "Publisher")}
       {field("isbn", "ISBN")}
+      <label className="ui-field">
+        <span>{t("Description")}</span>
+        <textarea
+          rows={5}
+          name="description"
+          value={form.description}
+          onChange={(e) => set("description", e.target.value)}
+        />
+      </label>
       {isLinked && (
         <p className="record-editor__note">
           {t("This changes the list entry only. The e-book keeps its own details.")}

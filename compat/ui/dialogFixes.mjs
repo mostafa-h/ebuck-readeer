@@ -7,6 +7,12 @@ import { answer, addKeys, chips, info, openSetting, row, server, toggle } from "
 import { box, button, choose, menu, openMenu, start, state } from "./dialogs.mjs";
 
 const same = (want) => (got) => (JSON.stringify(got) === JSON.stringify(want) ? "" : `expected ${JSON.stringify(want)}, got ${JSON.stringify(got)?.slice(0, 500)}`);
+/** Open Library with one book, or with the one asked for. */
+const openLibrary = async ({ page }, bookFor = () => ({ title: "Found Name", author_name: ["Found Writer"] })) => {
+  const answer = (r, body) => r.fulfill({ contentType: "application/json", headers: { "access-control-allow-origin": "*" }, body: JSON.stringify(body) });
+  await page.route("https://covers.openlibrary.org/**", (r) => r.abort());
+  await page.route("https://openlibrary.org/**", (r) => { const at = new URL(r.request().url()); return at.pathname === "/works/OL1W.json" ? answer(r, { description: { value: "About *ships*.\r\n\r\nAnd the [sea](https://a.b)." } }) : answer(r, { docs: [{ key: "/works/OL1W", ...bookFor(at.searchParams.get("q")) }], numFound: 1 }); });
+};
 const fix = (name, run, want) => ({ name: `fix: ${name}`, run, check: typeof want === "function" ? want : same(want) });
 const LOCAL = { "1700": { key: "1700", displayName: "Mine", config: { endpoint: "http://localhost:11434/v1", modelName: "Mine", modelId: "m", apiKey: "", providerId: "ollama", providerName: "Ollama (Local)", isCustomAIRequestParams: false, customAIRequestParams: "" } } };
 const focused = (app) => app.page.evaluate(() => document.activeElement?.textContent.trim());
@@ -32,4 +38,25 @@ export const dialogFixes = [
   fix("recording another shortcut ends the first", async (app) => { await openSetting(app, "shortcut"); const r = (n) => app.page.locator(".shortcut-setting-row").filter({ hasText: new RegExp(`^\\s*${n}`) }); await r("Next page").getByText("Customize", { exact: true }).click(); await app.idle(80); await r("Previous page").getByText("Customize", { exact: true }).click(); await app.idle(80); const n = await info(app).getByText("Press shortcut keys...").count(); await app.page.keyboard.press("KeyJ"); await app.idle(100); return [n, await chips(app, "Next page").count(), await chips(app, "Previous page").count(), await info(app).getByText("...", { exact: false }).count()]; }, [1, 4, 4, 0]),
   fix("settings without any effect are gone", async (app) => { const out = []; for (const [mode, ...texts] of [["general", "Disable AI features", "Default search engine"], ["reading", "Turn on touch screen mode", "Prevent accidental trigger", "Disable auto scroll", "Overwrite the default"], ["appearance", "TTS highlight style", "Search highlight style"]]) { await openSetting(app, mode); await app.idle(200); const all = await info(app).innerText(); out.push(texts.filter((t) => all.includes(t))); } out.push(await app.page.locator(".setting-dialog-sidebar-item").filter({ hasText: "TXT parser" }).count()); return out; }, [[], [], [], 0]),
   fix("the buttons of the settings are buttons", async (app) => { const out = {}; for (const [mode, ...names] of [["shortcut", "Customize", "Reset"], ["data", "Clear"], ["font", "Import local font"], ["text", "Add highlight rule"]]) { await openSetting(app, mode); out[mode] = []; for (const n of names) out[mode].push((await info(app).getByRole("button", { name: n }).count()) > 0); } await openSetting(app, "shortcut"); out.chip = await chips(app, "Next page").first().evaluate((e) => e.tagName === "BUTTON" || !!e.querySelector("button:not(.shortcut-chip-remove)")); await openSetting(app, "appearance"); out.colour = await info(app).locator(".theme-setting-item").first().evaluate((e) => e.tagName); return out; }, { shortcut: [true, true], data: [true], font: [true], text: [true], chip: true, colour: "BUTTON" }),
+  fix("a book added to the Wishlist gets its description, or a button for it", async (app) => {
+    await openLibrary(app); await app.open("manager/wishlist"); const { page } = app, sheet = page.locator(".record-sheet"), out = {};
+    await page.getByRole("button", { name: "Add book" }).first().click(); await page.locator(".add-book input[type=search]").fill("found"); await page.locator(".add-book").getByRole("button", { name: "Search", exact: true }).click(); await app.idle(300);
+    await page.locator(".add-book").getByRole("button", { name: /^Add/ }).first().click(); await app.idle(300); await page.keyboard.press("Escape"); await app.idle(300);
+    await page.getByText("Found Name").first().click(); await app.idle(300); out.added = await sheet.locator(".book-description").innerText();
+    await sheet.getByRole("button", { name: "Edit details" }).click(); await sheet.locator("[name=description]").fill(""); await sheet.getByRole("button", { name: "Save" }).click(); await app.idle(200); out.removed = await sheet.locator(".book-description").count();
+    await sheet.getByRole("button", { name: "Get description" }).click(); await app.idle(300); out.again = await sheet.locator(".book-description").innerText();
+    await page.unrouteAll(); return out;
+  }, { added: "About ships.\n\nAnd the sea.", removed: 0, again: "About ships.\n\nAnd the sea." }),
+  fix("Get metadata fills a description only when there is none", async (app) => {
+    await openLibrary(app); const out = [];
+    for (const text of ["", "My own."]) { await start(app, "Amber Letters", "Edit"); await box(app).locator("[name=description]").fill(text); await box(app).getByRole("button", { name: "Get metadata" }).click(); await app.idle(300); await box(app).locator(".metadata-result").first().click(); await button(app, "Apply"); await app.idle(300); out.push(await box(app).locator("[name=description]").inputValue()); await button(app, "Cancel"); }
+    await app.page.unrouteAll(); return out;
+  }, ["About ships.\n\nAnd the sea.", "My own."]),
+  fix("Get covers brings missing descriptions too", async (app) => {
+    await openLibrary(app, (q) => ({ title: q.replace(" Jo Reed", ""), author_name: ["Jo Reed"] })); await app.open();
+    const books = () => app.page.evaluate(async (keys) => (await window.compat.D.getRecordsByKeys(keys, "books")).map((b) => b.description), [key(1), key(2)]);
+    await app.page.evaluate(async ([a, b]) => { const d = window.compat.D; for (const [k, description] of [[a, ""], [b, "Its own."]]) await d.updateRecord({ ...(await d.getRecord(k, "books")), description, author: "Jo Reed" }, "books"); }, [key(1), key(2)]);
+    await app.item("Amber Garden").hover(); await app.item("Amber Garden").locator(".book-selected-icon").click(); await app.idle(120);
+    await app.cover("Amber River").click(); await app.page.locator(".booklist-manage-container").getByText("Get covers", { exact: true }).click(); await app.idle(300); await button(app, "Get covers"); await app.idle(800); const said = (await box(app).innerText()).match(/Descriptions added: \d/)[0]; await button(app, "Done"); await app.page.unrouteAll(); return [...(await books()), said];
+  }, ["About ships.\n\nAnd the sea.", "Its own.", "Descriptions added: 1"]),
 ];

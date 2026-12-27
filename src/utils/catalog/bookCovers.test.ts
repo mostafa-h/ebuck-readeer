@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { CoverJob, findCoverUrl, getCovers, largeCover } from "./bookCovers";
+import { CoverJob, findCoverUrl, findDescription, getCovers, largeCover } from "./bookCovers";
 import { recordPatch, recordToForm } from "./recordForm";
 import { applyFound } from "../../components/dialogs/editDialog/applyFound";
 
@@ -61,6 +61,7 @@ describe("getCovers", () => {
     });
     const job = (name: string, hasCover = false): CoverJob => ({
       name, author: "Jane Austen", hasCover, save,
+      hasDescription: true, saveDescription: async () => {},
     });
     const outcomes: string[] = [];
     await getCovers([job("Emma", true), job("Persuasion"), job("Lost"), job("Broken")], {
@@ -85,6 +86,47 @@ describe("getCovers", () => {
   });
 });
 
+describe("descriptions", () => {
+  it("come from the known work, or the one that matches", async () => {
+    const search = vi.fn(async () => [
+      { ...result("Emma: A Study Guide", "Some Critic"), sourceId: "/works/OL1W" },
+      { ...result("Emma", "Jane Austen"), sourceId: "/works/OL2W" },
+    ]);
+    const load = vi.fn(async (id?: string) => id || "");
+    const book = { name: "Emma", author: "Jane Austen" };
+    expect(await findDescription(book, search, load)).toBe("/works/OL2W");
+    expect(await findDescription({ ...book, sourceId: "/works/OL9W" }, search, load)).toBe("/works/OL9W");
+    expect(await findDescription({ name: "Emma" }, search, load)).toBe("");
+    expect(search).toHaveBeenCalledTimes(1);
+  });
+
+  it("are added with covers, but never replaced, with one search for both", async () => {
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    const search = vi.fn(async (query: string) => [
+      { ...result(query.split(" ")[0], "Jane Austen", "cover"), sourceId: "/works/OL1W" },
+    ]);
+    const job = (name: string, hasCover: boolean, hasDescription: boolean) => ({
+      name, author: "Jane Austen", hasCover, hasDescription,
+      save: vi.fn(async () => {}), saveDescription: vi.fn(async () => {}),
+    });
+    const jobs = [job("Emma", false, false), job("Persuasion", true, false), job("Sanditon", true, true)];
+    const done: unknown[] = [];
+    const run = (loadDescription: () => Promise<string>, replace = false) =>
+      getCovers(jobs, {
+        replace, search, loadDescription,
+        isCancelled: () => false,
+        onDone: (...args) => done.push([args[0].name, args[1], args[2]]),
+      });
+    await run(async () => "A comedy.");
+    expect(done.splice(0)).toEqual([["Emma", "added", true], ["Persuasion", "kept", true], ["Sanditon", "kept", false]]);
+    expect(search).toHaveBeenCalledTimes(2);
+    await run(async () => { throw new Error("offline"); }, true);
+    expect(jobs[2].saveDescription).not.toHaveBeenCalled();
+    await run(async () => { throw new Error("offline"); });
+    expect(done.at(-2)).toEqual(["Persuasion", "failed", false]);
+  });
+});
+
 describe("largeCover", () => {
   it("asks for the large picture and only changes Open Library addresses", () => {
     expect(largeCover("https://covers.openlibrary.org/b/id/12-M.jpg")).toBe(
@@ -105,7 +147,7 @@ describe("applyFound", () => {
 
 describe("record details form", () => {
   it("keeps values it does not change", () => {
-    const record = { title: "Emma", author: "Jane Austen", year: "1815", pages: 474, isbn: "9780141439518", cover: "c", publisher: "P" };
+    const record = { title: "Emma", author: "Jane Austen", year: "1815", pages: 474, isbn: "9780141439518", cover: "c", publisher: "P", description: "A comedy." };
     expect(recordPatch(recordToForm(record))).toEqual(record);
   });
   it("removes emptied fields and cleans numbers", () => {

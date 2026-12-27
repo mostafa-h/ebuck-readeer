@@ -141,45 +141,6 @@
   text-transform: uppercase;
   color: var(--text-muted);
 }
-.detail-dialog__desc {
-  font-family: var(--font-reading);
-  font-size: 15px;
-  line-height: 1.65;
-  color: var(--text-strong);
-  max-height: calc(1.65em * 6);
-  overflow: hidden;
-  overflow-wrap: anywhere;
-  -webkit-mask-image: linear-gradient(to bottom, #000 70%, transparent);
-  mask-image: linear-gradient(to bottom, #000 70%, transparent);
-}
-.detail-dialog__desc.is-open {
-  max-height: none;
-  -webkit-mask-image: none;
-  mask-image: none;
-}
-.detail-dialog__desc p {
-  margin: 0 0 0.75em;
-}
-.detail-dialog__desc img {
-  max-width: 100%;
-}
-.detail-dialog__more {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  margin-top: var(--space-2);
-  padding: 0;
-  border: 0;
-  background: none;
-  color: var(--accent);
-  font: inherit;
-  font-size: var(--fs-sm);
-  font-weight: var(--fw-medium);
-  cursor: pointer;
-}
-.detail-dialog__more[aria-expanded="true"] .ui-icon {
-  transform: rotate(180deg);
-}
 
 /* File details */
 .detail-dialog__info {

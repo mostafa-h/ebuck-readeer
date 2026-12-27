@@ -1,5 +1,6 @@
-import React, { useEffect, useId, useState } from "react";
+import React, { useEffect, useId, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
+import BookDescription from "../../../components/bookDescription";
 import KeptCover from "../../../components/keptCover";
 import { Button, Icon, Sheet } from "../../../components/ui";
 import BookModel from "../../../models/Book";
@@ -9,6 +10,8 @@ import {
   CatalogStatus,
   CopyKind,
 } from "../../../utils/catalog/catalogStore";
+import { findDescription } from "../../../utils/catalog/bookCovers";
+import { hasDescription } from "../../../utils/catalog/description";
 import { findMatches } from "../../../utils/catalog/matching";
 import RecordEditor from "./recordEditor";
 import "./recordSheet.css";
@@ -72,7 +75,18 @@ const RecordSheet: React.FC<Props> = ({
   const [confirmRemove, setConfirmRemove] = useState(false);
   const [notes, setNotes] = useState(record.notes || "");
   const [copyNote, setCopyNote] = useState(record.copyNote || "");
+  const [lookup, setLookup] = useState<"" | "busy" | "none" | "failed">("");
+  const isOpen = useRef(true);
+  /** The entry may have changed while a description was on its way. */
+  const change = useRef(onChange);
+  change.current = onChange;
   useEffect(() => setConfirmRemove(false), [record.id]);
+  useEffect(() => {
+    isOpen.current = true;
+    return () => {
+      isOpen.current = false;
+    };
+  }, []);
 
   const linked = record.linkedBookKey
     ? libraryBooks.find((book) => book.key === record.linkedBookKey)
@@ -84,6 +98,25 @@ const RecordSheet: React.FC<Props> = ({
         libraryBooks
       ).slice(0, 3);
   const cover = record.cover || (linked ? libraryCovers[linked.key] : undefined);
+
+  const description = [record.description, linked?.description].find(hasDescription);
+  const getDescription = async () => {
+    setLookup("busy");
+    try {
+      const found = await findDescription({
+        name: record.title,
+        author: record.author,
+        isbn: record.isbn,
+        sourceId: record.sourceId,
+      });
+      if (!isOpen.current) return;
+      if (found) change.current({ description: found });
+      setLookup(found ? "" : "none");
+    } catch (error) {
+      console.error("Could not get a description", error);
+      if (isOpen.current) setLookup("failed");
+    }
+  };
 
   const setStatus = (status: CatalogStatus) => {
     if (status === record.status) return;
@@ -195,6 +228,36 @@ const RecordSheet: React.FC<Props> = ({
           );
         })}
       </div>
+
+      <section
+        className="record-sheet__section"
+        aria-labelledby={uid + "description"}
+        hidden={isEditing}
+      >
+        <h3 id={uid + "description"} className="record-sheet__label">
+          {t("Description")}
+        </h3>
+        {description ? (
+          <BookDescription text={description} />
+        ) : (
+          <div className="record-sheet__lookup">
+            <Button
+              size="sm"
+              variant="secondary"
+              icon="search"
+              disabled={lookup === "busy"}
+              onClick={getDescription}
+            >
+              {t("Get description")}
+            </Button>
+            <span aria-live="polite">
+              {lookup === "busy" && t("Searching…")}
+              {lookup === "none" && t("No description found")}
+              {lookup === "failed" && t("Couldn't reach Open Library.")}
+            </span>
+          </div>
+        )}
+      </section>
 
       <section className="record-sheet__section" aria-labelledby={uid + "copies"}>
         <h3 id={uid + "copies"} className="record-sheet__label">

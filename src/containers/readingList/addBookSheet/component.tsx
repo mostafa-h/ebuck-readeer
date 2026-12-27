@@ -6,8 +6,11 @@ import {
   CatalogBook,
   CatalogStatus,
   CopyKind,
+  getCatalogBook,
   saveCatalogBook,
+  updateCatalogBook,
 } from "../../../utils/catalog/catalogStore";
+import { fetchDescription } from "../../../utils/catalog/description";
 import { isSameBook, normalizeIsbn } from "../../../utils/catalog/matching";
 import {
   OpenLibraryResult,
@@ -71,13 +74,20 @@ const AddBookSheet: React.FC<Props> = ({ status, records, onOpenRecord, onClose 
 
   const addResult = (result: OpenLibraryResult) => {
     const { sourceId, ...fields } = result;
-    saveCatalogBook({
+    const { id } = saveCatalogBook({
       ...fields,
       status,
       copies: [],
       source: "openlibrary",
       sourceId,
     });
+    // Comes a moment later; without it, the entry has a button to try again.
+    fetchDescription(sourceId)
+      .then((description) => {
+        if (description && !getCatalogBook(id)?.description)
+          updateCatalogBook(id, { description });
+      })
+      .catch((error) => console.error("Could not get a description", error));
   };
 
   const addManual = (e: React.FormEvent) => {

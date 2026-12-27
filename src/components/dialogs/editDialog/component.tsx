@@ -4,6 +4,7 @@ import { useTranslation } from "react-i18next";
 import type Book from "../../../models/Book";
 import { useAppStore } from "../../../store/useAppStore";
 import { downloadCover, saveBookCover } from "../../../utils/catalog/bookCovers";
+import { hasDescription } from "../../../utils/catalog/description";
 import CoverUtil from "../../../utils/file/coverUtil";
 import { formatDateToDay } from "../../../utils/format";
 import DatabaseService from "../../../utils/storage/databaseService";
@@ -196,6 +197,7 @@ const EditDialog = () => {
         <MetadataDialog
           name={values.name}
           author={values.author}
+          needsDescription={!hasDescription(values.description)}
           onApply={apply}
           onClose={() => setIsSearching(false)}
         />

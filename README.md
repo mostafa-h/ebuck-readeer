@@ -66,6 +66,7 @@ the browser too. There is no account and no tracking.
 - **Wishlist** and **Read** lists, also for books you don't have as a file:
   search Open Library, type the details, or import a Goodreads or
   StoryGraph CSV. Add ratings and note which copies you own.
+- **Covers and descriptions** from Open Library, for library books and lists.
 - **Journal** with daily and yearly goals, streaks and reading time.
 - **Discover** free books from Project Gutenberg, or add any OPDS catalogue
   (Calibre, Kavita, Komga and others).
