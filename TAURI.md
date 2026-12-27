@@ -63,9 +63,11 @@ If the phone can't reach the dev server, run `yarn tauri android dev --host`.
 Android APK. It only runs when started by hand:
 **Actions → Tauri build → Run workflow**.
 
-- Leave **Version** empty to only build. Download the results from the run's **Artifacts**.
-- Fill in a version, such as `1.0.0`, to publish the results under **Releases** too. It must be
-  higher than the last release, and the signing secrets below must be there.
+- Download the results from the run's **Artifacts**.
+- Tick **Publish under Releases** to put them on the Releases page too. This needs the signing
+  secrets below.
+- **Version** can stay empty: a release then gets the version in `package.json`, or the number
+  after the last release. A version you type must be higher than the last release.
 
 Without signing secrets it builds a **debug APK** (installs fine for personal use).
 For a signed release APK, add these repository secrets:

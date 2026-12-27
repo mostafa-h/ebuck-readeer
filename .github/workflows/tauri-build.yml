@@ -2,15 +2,19 @@ name: Tauri build
 
 # Builds the Tauri version of ebuck readeer for Windows and Android.
 # Manual only: start it from the Actions tab (Tauri build > Run workflow).
-# Without a version it only builds: the results are in the run's "Artifacts" section.
-# With a version they are also published under Releases.
+# The results are in the run's "Artifacts" section, and under Releases too when
+# "Publish" is ticked.
 
 on:
   workflow_dispatch:
     inputs:
+      publish:
+        description: "Publish under Releases"
+        type: boolean
+        default: false
       version:
-        description: "Version to publish under Releases, such as 1.0.0. Leave empty to only build."
-        required: false
+        description: "Version, such as 1.0.1 (empty: the next one)"
+        type: string
         default: ""
 
 permissions:
@@ -21,28 +25,43 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  # Finds a wrong version now, not after a long build.
+  # Picks the version, and finds a wrong one now, not after a long build.
   check:
     runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.version.outputs.version }}
     steps:
-      - name: Check the version
-        if: inputs.version != ''
+      - uses: actions/checkout@v6
+
+      - name: Pick the version
+        id: version
         env:
+          PUBLISH: ${{ inputs.publish }}
           VERSION: ${{ inputs.version }}
           KEYSTORE: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
           GH_TOKEN: ${{ github.token }}
         run: |
           stop() { echo "::error::$1"; exit 1; }
-          [[ "$VERSION" =~ ^(0|[1-9][0-9]{0,2})(\.(0|[1-9][0-9]{0,2})){2}$ ]] ||
-            stop "The version must be three numbers with dots, such as 1.0.0."
-          [ -n "$KEYSTORE" ] ||
-            stop "Add the Android signing secrets first (TAURI.md). A release needs a signed app."
-          TAGS=$(gh api --paginate "repos/$GITHUB_REPOSITORY/tags" --jq '.[].name')
-          LATEST=$(grep -E '^v[0-9]+\.[0-9]+\.[0-9]+$' <<< "$TAGS" | sort -V | tail -1 || true)
-          if [ -n "$LATEST" ]; then
-            [ "v$VERSION" != "$LATEST" ] && [ "$(printf '%s\n' "$LATEST" "v$VERSION" | sort -V | tail -1)" = "v$VERSION" ] ||
-              stop "Pick a version higher than the last one, ${LATEST#v}."
+          higher() { [ "$1" != "$2" ] && [ "$(printf '%s\n' "$1" "$2" | sort -V | tail -1)" = "$1" ]; }
+          if [ "$PUBLISH" = true ]; then
+            [ -n "$KEYSTORE" ] ||
+              stop "Add the Android signing secrets first (TAURI.md). A release needs a signed app."
+            TAGS=$(gh api --paginate "repos/$GITHUB_REPOSITORY/tags" --jq '.[].name')
+            LATEST=$(grep -E '^v[0-9]+\.[0-9]+\.[0-9]+$' <<< "$TAGS" | sort -V | tail -1 | cut -c2- || true)
+            if [ -z "$VERSION" ]; then
+              # The project's own version, or the last release and one more.
+              VERSION=$(jq -r .version package.json)
+              if [ -n "$LATEST" ] && ! higher "$VERSION" "$LATEST"; then
+                VERSION="${LATEST%.*}.$((${LATEST##*.} + 1))"
+              fi
+            elif [ -n "$LATEST" ] && ! higher "$VERSION" "$LATEST"; then
+              stop "Pick a version higher than the last one, $LATEST."
+            fi
           fi
+          [[ -z "$VERSION" || "$VERSION" =~ ^(0|[1-9][0-9]{0,2})(\.(0|[1-9][0-9]{0,2})){2}$ ]] ||
+            stop "The version must be three numbers with dots, such as 1.0.1."
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+          echo "Version: ${VERSION:-as in package.json}. Publish: $PUBLISH." >> "$GITHUB_STEP_SUMMARY"
 
   windows:
     needs: check
@@ -51,10 +70,10 @@ jobs:
       - uses: actions/checkout@v6
 
       - name: Set the version
-        if: inputs.version != ''
+        if: needs.check.outputs.version != ''
         shell: bash
         env:
-          VERSION: ${{ inputs.version }}
+          VERSION: ${{ needs.check.outputs.version }}
         run: npm pkg set version="$VERSION"
 
       - uses: actions/setup-node@v6
@@ -95,10 +114,10 @@ jobs:
       - uses: actions/checkout@v6
 
       - name: Set the version
-        if: inputs.version != ''
+        if: needs.check.outputs.version != ''
         shell: bash
         env:
-          VERSION: ${{ inputs.version }}
+          VERSION: ${{ needs.check.outputs.version }}
         run: npm pkg set version="$VERSION"
 
       - uses: actions/setup-node@v6
@@ -173,8 +192,8 @@ jobs:
           if-no-files-found: error
 
   release:
-    if: inputs.version != ''
-    needs: [windows, android]
+    if: inputs.publish
+    needs: [check, windows, android]
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -186,7 +205,7 @@ jobs:
 
       - name: Publish the release
         env:
-          VERSION: ${{ inputs.version }}
+          VERSION: ${{ needs.check.outputs.version }}
           GH_TOKEN: ${{ github.token }}
         run: |
           mkdir release
