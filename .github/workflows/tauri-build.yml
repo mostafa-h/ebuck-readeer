@@ -9,7 +9,7 @@ on:
   workflow_dispatch:
     inputs:
       version:
-        description: "Version to publish under Releases, such as 2.5.1. Leave empty to only build."
+        description: "Version to publish under Releases, such as 1.0.0. Leave empty to only build."
         required: false
         default: ""
 
@@ -34,7 +34,7 @@ jobs:
         run: |
           stop() { echo "::error::$1"; exit 1; }
           [[ "$VERSION" =~ ^(0|[1-9][0-9]{0,2})(\.(0|[1-9][0-9]{0,2})){2}$ ]] ||
-            stop "The version must be three numbers with dots, such as 2.5.1."
+            stop "The version must be three numbers with dots, such as 1.0.0."
           [ -n "$KEYSTORE" ] ||
             stop "Add the Android signing secrets first (TAURI.md). A release needs a signed app."
           TAGS=$(gh api --paginate "repos/$GITHUB_REPOSITORY/tags" --jq '.[].name')

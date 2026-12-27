@@ -64,7 +64,7 @@ Android APK. It only runs when started by hand:
 **Actions → Tauri build → Run workflow**.
 
 - Leave **Version** empty to only build. Download the results from the run's **Artifacts**.
-- Fill in a version, such as `2.5.1`, to publish the results under **Releases** too. It must be
+- Fill in a version, such as `1.0.0`, to publish the results under **Releases** too. It must be
   higher than the last release, and the signing secrets below must be there.
 
 Without signing secrets it builds a **debug APK** (installs fine for personal use).

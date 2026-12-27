@@ -1,6 +1,6 @@
 {
   "name": "ebuck-readeer",
-  "version": "2.5.1",
+  "version": "1.0.0",
   "description": "ebuck readeer, an ebook library, reader and reading journal",
   "engines": {
     "node": ">=22.12.0",
