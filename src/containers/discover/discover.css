@@ -80,11 +80,22 @@
 .discover-search--compact {
   margin-top: 0;
   width: min(100%, 320px);
-  padding-right: var(--space-3);
 }
 .discover-search--compact .discover-search__input {
   height: 36px;
   font-size: var(--fs-sm);
+}
+
+.discover-search__button {
+  border-radius: var(--radius-pill);
+  color: var(--text-muted);
+}
+.discover-search__button:hover {
+  color: var(--text-strong);
+}
+.discover-search__button:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
 }
 
 /* Catalog cards */

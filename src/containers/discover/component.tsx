@@ -381,7 +381,6 @@ const Discover: React.FC = () => {
             );
           }}
         >
-          <Icon name="search" size={18} />
           <input
             type="search"
             className="discover-search__input"
@@ -390,9 +389,12 @@ const Discover: React.FC = () => {
             value={homeQuery}
             onChange={(e) => setHomeQuery(e.target.value)}
           />
-          <Button type="submit" size="sm" disabled={!homeQuery.trim()}>
-            {t("Search")}
-          </Button>
+          <IconButton
+            type="submit"
+            icon="search"
+            label={t("Search")}
+            className="discover-search__button"
+          />
         </form>
       </header>
 
@@ -623,7 +625,6 @@ const Discover: React.FC = () => {
                 search(catalog, stack.slice(0, 1), feed, query);
               }}
             >
-              <Icon name="search" size={16} />
               <input
                 type="search"
                 className="discover-search__input"
@@ -631,6 +632,13 @@ const Discover: React.FC = () => {
                 aria-label={t("Search {{name}}", { name: catalog.title })}
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
+              />
+              <IconButton
+                type="submit"
+                icon="search"
+                label={t("Search")}
+                size="sm"
+                className="discover-search__button"
               />
             </form>
           )}
