@@ -129,7 +129,9 @@ Then open http://127.0.0.1:3000.
 | `yarn typecheck` | Checks the types |
 
 [TAURI.md](./TAURI.md) explains the desktop and Android builds.
+
 [AGENTS.md](./AGENTS.md) describes how the code is organised.
+
 [docs/ROADMAP.md](./docs/ROADMAP.md) has notes on the design and ideas for later.
 
 ## Translation
